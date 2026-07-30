@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>مكتبة المصادر المفتوحة | Hossam Tarek</title>
+<meta name="description" content="مكتبة للبرامج مفتوحة المصدر - حمّل، استكشف، وشارك" />
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --primary: #6366f1;
+    --primary-hover: #818cf8;
+    --accent: #10b981;
+    --border: rgba(255,255,255,0.08);
+    --shadow: 0 10px 30px rgba(0,0,0,0.35);
+  }
+  [data-theme="light"] {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --text: #0f172a;
+    --muted: #475569;
+    --primary: #4f46e5;
+    --primary-hover: #6366f1;
+    --border: rgba(0,0,0,0.08);
+    --shadow: 0 10px 30px rgba(0,0,0,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, 'Cairo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    transition: background .3s, color .3s;
+  }
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+
+  header {
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(12px);
+    background: color-mix(in srgb, var(--bg) 80%, transparent);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 0;
+  }
+  .logo {
+    font-size: 1.5rem; font-weight: 800;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .nav-actions { display: flex; gap: 10px; align-items: center; }
+  .icon-btn {
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--text); width: 40px; height: 40px; border-radius: 10px;
+    cursor: pointer; font-size: 1.1rem; transition: all .2s;
+    display: inline-flex; align-items: center; justify-content: center;
+    text-decoration: none;
+  }
+  .icon-btn:hover { background: var(--surface-2); transform: translateY(-2px); }
+
+  .hero {
+    text-align: center; padding: 60px 20px 40px;
+    background: radial-gradient(ellipse at top, color-mix(in srgb, var(--primary) 15%, transparent), transparent 70%);
+  }
+  .hero h1 {
+    font-size: clamp(2rem, 5vw, 3.2rem); margin-bottom: 16px;
+    background: linear-gradient(135deg, var(--text), var(--primary));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero p { color: var(--muted); font-size: 1.1rem; max-width: 600px; margin: 0 auto 30px; }
+  .stats {
+    display: flex; gap: 30px; justify-content: center; flex-wrap: wrap;
+    margin-top: 20px;
+  }
+  .stat {
+    background: var(--surface); border: 1px solid var(--border);
+    padding: 12px 24px; border-radius: 12px;
+  }
+  .stat-num { font-size: 1.5rem; font-weight: 800; color: var(--primary); }
+  .stat-label { font-size: .85rem; color: var(--muted); }
+
+  .controls {
+    display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
+    margin-bottom: 20px;
+  }
+  .search-box {
+    flex: 1; min-width: 250px; max-width: 500px;
+    position: relative;
+  }
+  .search-box input {
+    width: 100%; padding: 14px 45px 14px 20px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; color: var(--text); font-size: 1rem;
+    transition: all .2s;
+  }
+  .search-box input:focus {
+    outline: none; border-color: var(--primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 20%, transparent);
+  }
+  .search-box::before {
+    content: "🔍"; position: absolute; right: 15px; top: 50%;
+    transform: translateY(-50%); font-size: 1.1rem;
+  }
+  .filter-chips { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 40px; }
+  .chip {
+    padding: 10px 18px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 20px;
+    cursor: pointer; font-size: .9rem; transition: all .2s;
+    color: var(--text);
+  }
+  .chip:hover { background: var(--surface-2); }
+  .chip.active {
+    background: var(--primary); color: white; border-color: var(--primary);
+  }
+
+  .grid {
+    display: grid; gap: 20px;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    padding-bottom: 60px;
+  }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 24px;
+    transition: all .3s; position: relative; overflow: hidden;
+  }
+  .card::before {
+    content: ""; position: absolute; top: 0; right: 0;
+    width: 100%; height: 3px;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    transform: scaleX(0); transform-origin: right;
+    transition: transform .3s;
+  }
+  .card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow);
+    border-color: var(--primary);
+  }
+  .card:hover::before { transform: scaleX(1); }
+  .card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .card-icon {
+    width: 50px; height: 50px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem; flex-shrink: 0;
+  }
+  .card-title { font-size: 1.2rem; font-weight: 700; }
+  .card-version { font-size: .8rem; color: var(--muted); }
+  .card-desc { color: var(--muted); line-height: 1.7; margin-bottom: 16px; font-size: .95rem; }
+  .card-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+  .tag {
+    padding: 4px 10px; background: var(--surface-2);
+    border-radius: 6px; font-size: .75rem; color: var(--muted);
+  }
+  .card-actions { display: flex; gap: 8px; }
+  .btn {
+    flex: 1; padding: 10px 16px; border-radius: 10px;
+    text-decoration: none; text-align: center; font-weight: 600;
+    font-size: .9rem; transition: all .2s; border: none; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-primary { background: var(--primary); color: white; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-secondary {
+    background: var(--surface-2); color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover { background: var(--bg); }
+
+  .empty {
+    text-align: center; padding: 60px 20px; color: var(--muted);
+    grid-column: 1/-1;
+  }
+
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 30px 0; text-align: center; color: var(--muted);
+  }
+  footer a { color: var(--primary); text-decoration: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container nav">
+    <div class="logo">Hossam Tarek </div>
+    <div class="nav-actions">
+      <button class="icon-btn" id="themeToggle" title="تبديل المظهر">🌙</button>
+      <a href="https://github.com/hossamtv" target="_blank" class="icon-btn" title="GitHub">🐙</a>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container">
+    <h1>مكتبة البرامج مفتوحة المصدر</h1>
+    <p>استكشف، حمّل، وشارك أفضل البرامج مفتوحة المصدر. كل شيء مجاني وشفاف.</p>
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-num" id="totalApps">0</div>
+        <div class="stat-label">برنامج متاح</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" id="totalCats">0</div>
+        <div class="stat-label">فئة مختلفة</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">100%</div>
+        <div class="stat-label">مجاني ومفتوح</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main class="container">
+  <div class="controls">
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="ابحث عن برنامج..." />
+    </div>
+  </div>
+  <div class="filter-chips" id="filters"></div>
+
+  <div class="grid" id="appsGrid"></div>
+</main>
+
+<footer>
+  <div class="container">
+    <p>صُنع بـ ❤️ للمجتمع مفتوح المصدر | <a href="#">أضف برنامجك</a></p>
+  </div>
+</footer>
+
+<script>
+  // ====== بيانات البرامج ======
+  const APPS = [
+    // ====== البرامج الجديدة ======
+    {
+      name: "تحويل النص إلى كلام",
+      version: "1.0.0",
+      icon: "🔊",
+      description: "إضافة متصفح تحوّل أي نص مكتوب إلى كلام مسموع بعدة لغات وأصوات مختلفة. مثالية للقراءة الصوتية وتعلّم النطق.",
+      category: "إضافات متصفح",
+      tags: ["JavaScript", "Web Speech API", "إضافة"],
+      download: "#",
+      source: "https://github.com"
+    },
+    {
+      name: "WebTranslator",
+      version: "1.0.0",
+      icon: "🌐",
+      description: "مترجم ويب فوري يترجم النصوص المحددة في أي صفحة بأكثر من 100 لغة دون مغادرة الموقع. سريع ودقيق.",
+      category: "إضافات متصفح",
+      tags: ["JavaScript", "API", "ترجمة"],
+      download: "#",
+      source: "https://github.com"
+    },
+    {
+      name: "QR Code Extension",
+      version: "1.0.0",
+      icon: "📱",
+      description: "إضافة تولّد رمز QR لأي رابط أو نص بضغطة زر. شارك الروابط بسهولة عبر الهاتف بنسخ احتياطي سريع.",
+      category: "إضافات متصفح",
+      tags: ["JavaScript", "QR", "إضافة"],
+      download: "#",
+      source: "https://github.com"
+    },
+    {
+      name: "Quran Extension",
+      version: "1.0.0",
+      icon: "📖",
+      description: "إضافة قرآنية متكاملة تتيح قراءة القرآن الكريم والاستماع للتلاوة وعرض الآية اليومية مباشرة في المتصفح.",
+      category: "إضافات متصفح",
+      tags: ["JavaScript", "Quran API", "إسلامية"],
+      download: "#",
+      source: "https://github.com"
+    },
+    {
+      name: "مولد رمز QR الاحترافي",
+      version: "1.0.0",
+      icon: "🎨",
+      description: "أداة متقدمة لإنشاء رموز QR مخصصة بألوان وشعارات وأشكال متنوعة، مع دعم التصدير بجودة عالية PNG",
+      category: "إضافات متصفح",
+      tags: ["JavaScript", "QR", "تصميم"],
+      download: "https://github.com/hossamtv/-QR-/archive/refs/heads/main.zip",
+      source: "https://github.com/hossamtv/-QR-"
+    },
+    // ====== البرامج القديمة ======
+
+
+
+  ];
+
+  // ====== المنطق ======
+  const grid = document.getElementById('appsGrid');
+  const searchInput = document.getElementById('searchInput');
+  const filtersEl = document.getElementById('filters');
+  let activeFilter = 'الكل';
+
+  const categories = ['الكل', ...new Set(APPS.map(a => a.category))];
+  filtersEl.innerHTML = categories.map(c =>
+    `<button class="chip ${c === activeFilter ? 'active' : ''}" data-cat="${c}">${c}</button>`
+  ).join('');
+
+  // تحديث الإحصائيات
+  document.getElementById('totalApps').textContent = APPS.length;
+  document.getElementById('totalCats').textContent = categories.length - 1;
+
+  filtersEl.addEventListener('click', e => {
+    if (!e.target.dataset.cat) return;
+    activeFilter = e.target.dataset.cat;
+    [...filtersEl.children].forEach(c => c.classList.toggle('active', c.dataset.cat === activeFilter));
+    render();
+  });
+
+  searchInput.addEventListener('input', render);
+
+  function render() {
+    const q = searchInput.value.trim().toLowerCase();
+    const filtered = APPS.filter(a => {
+      const matchCat = activeFilter === 'الكل' || a.category === activeFilter;
+      const matchSearch = !q || a.name.toLowerCase().includes(q) || a.description.toLowerCase().includes(q);
+      return matchCat && matchSearch;
+    });
+
+    if (filtered.length === 0) {
+      grid.innerHTML = `<div class="empty"><h3>لا توجد نتائج 😕</h3><p>جرّب كلمة بحث أخرى أو فئة مختلفة</p></div>`;
+      return;
+    }
+
+    grid.innerHTML = filtered.map(a => `
+      <article class="card">
+        <div class="card-header">
+          <div class="card-icon">${a.icon}</div>
+          <div>
+            <div class="card-title">${a.name}</div>
+            <div class="card-version">الإصدار ${a.version} • ${a.category}</div>
+          </div>
+        </div>
+        <p class="card-desc">${a.description}</p>
+        <div class="card-tags">
+          ${a.tags.map(t => `<span class="tag">${t}</span>`).join('')}
+        </div>
+        <div class="card-actions">
+          <a href="${a.download}" class="btn btn-primary">⬇️ تحميل</a>
+          <a href="${a.source}" target="_blank" class="btn btn-secondary">📂 المصدر</a>
+        </div>
+      </article>
+    `).join('');
+  }
+
+  render();
+
+  // ====== الوضع الداكن/الفاتح ======
+  const themeBtn = document.getElementById('themeToggle');
+  const savedTheme = localStorage.getItem('theme') || 'dark';
+  if (savedTheme === 'light') {
+    document.documentElement.setAttribute('data-theme', 'light');
+    themeBtn.textContent = '☀️';
+  }
+  themeBtn.addEventListener('click', () => {
+    const current = document.documentElement.getAttribute('data-theme');
+    if (current === 'light') {
+      document.documentElement.removeAttribute('data-theme');
+      themeBtn.textContent = '🌙';
+      localStorage.setItem('theme', 'dark');
+    } else {
+      document.documentElement.setAttribute('data-theme', 'light');
+      themeBtn.textContent = '☀️';
+      localStorage.setItem('theme', 'light');
+    }
+  });
+</script>
+</body>
+</html>
